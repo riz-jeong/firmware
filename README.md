@@ -239,6 +239,43 @@ Payload sum is: 0xf8fe94
 Header checksum is: 0x5a1
 ```
 
+## Automated build for KEEPLINK KP-9000-9XHML-X V3.1
+
+The workflow `.github/workflows/keeplink-kp9000-v31.yml` builds the supported
+`KEEPLINK_KP_9000_9XHML_X_V3_1` machine target on an Ubuntu GitHub-hosted runner.
+The machine registry maps this target to PCB definition `2M_PCB23_V3_1`, documented
+as KEEPLINK KP-9000-9XHML-X hardware revision V3.1 (`2M-PCB23-V3.1`). The OEM
+firmware version V100.9.25 is recorded as device context only; the build does not
+depend on or modify that firmware.
+
+The workflow runs on pushes to `main`, manual dispatch, and pushed tags matching
+`v*`. It installs the dependencies listed above, then runs the same project build
+and installer commands used by the documented local build:
+
+```sh
+make CI=1 MACHINE=KEEPLINK_KP_9000_9XHML_X_V3_1
+make -C installer
+```
+
+The first command creates the regular 512 KiB firmware image under
+`output/KEEPLINK_KP_9000_9XHML_X_V3_1/`. The second runs the unmodified installer
+builder against `output/rtlplayground.bin` and creates
+`installer/output/rtlplayground_oem_upgrade.bin`. The workflow packages both
+images with the model, firmware version and source commit in their filenames,
+creates `SHA256SUMS`, and uploads the firmware package and build logs as separate
+GitHub Actions artifacts. A `v*` tag also publishes the firmware images,
+`SHA256SUMS` and `BUILD_INFO.txt` as a GitHub Release. `BUILD_INFO.txt` records
+the source commit and its merge-base with the official repository's `main`
+branch as the upstream base commit.
+
+`*-oem-upgrade.bin` is specifically for the original OEM firmware's web upgrade
+interface. `*-spi.bin` is the ordinary image for direct SPI programming or for
+upgrading a device that already runs RTLPlayground. Do not interchange them.
+Confirm the model and PCB revision before flashing and make a recoverable backup
+of the original flash first. The build and checksum only confirm generated file
+integrity; they do not establish that installation succeeded or that the image
+has been validated on physical hardware. This workflow never flashes a device.
+
 ## (3) Sandbox Usage with Ghidra (optional)
 
 You can play with the image using ghidra or flash real Switch Hardware. For
