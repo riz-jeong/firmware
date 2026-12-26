@@ -242,7 +242,7 @@ Header checksum is: 0x5a1
 ## Automated build for KEEPLINK KP-9000-9XHML-X V3.1
 
 The workflow `.github/workflows/keeplink-kp9000-v31.yml` builds the supported
-`KEEPLINK_KP_9000_9XHML_X_V3_1` machine target on an Ubuntu GitHub-hosted runner.
+`KEEPLINK_KP_9000_9XHML_X_V3_1` machine target on an Ubuntu 24.04 GitHub-hosted runner.
 The machine registry maps this target to PCB definition `2M_PCB23_V3_1`, documented
 as KEEPLINK KP-9000-9XHML-X hardware revision V3.1 (`2M-PCB23-V3.1`). The OEM
 firmware version V100.9.25 is recorded as device context only; the build does not
